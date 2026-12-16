@@ -1,56 +1,55 @@
-# Assetto Corsa Nucleus Co-op Handler
+# Assetto Corsa — Nucleus Co-op Handler
 
-Experimental handler project for the Steam edition of Assetto Corsa.
+**Repository:** The0Cosmo/Assetto-Corsa-Nucleus-Handler  
+**Development branch:** `develop/handler-v0.1`  
+**Status:** experimental; not validated on the target gaming PC.
 
-## Current status
+## Existing project reused
 
-**Development scaffold — not yet verified as a working 2-player or 4-player setup.**
+This is the user's existing Assetto Corsa Nucleus handler repository. I inspected its current README, handler source, test matrix and contribution guide and continued that project instead of creating a second repository. The separate `Assetto-Corsa-Mod-Doctor` project is a mod diagnostic/repair utility, not the handler.
 
-The handler advertises up to four instances and two players per monitor as Nucleus layout metadata. Nucleus does not create local multiplayer inside Assetto Corsa. Each game instance must connect to the same Assetto Corsa LAN/dedicated server and the server must accept multiple distinct clients from this one PC.
+## Configurable handler
 
-The critical unknowns are:
-1. Whether the Steam build can launch multiple legitimate clients concurrently.
-2. Whether each client can authenticate/connect to one local server.
-3. Whether controller and keyboard devices are isolated per instance.
-4. Whether CSP/Pure and the user's mod set remain stable with multiple clients.
+Edit the `AC4P` object at the top of `AssettoCorsa4PLAN.js`. It exposes player count display, keyboard, multiple physical keyboards/mice, XInput, DirectInput, per-instance Documents, symlink mode, start delay, and optional focus/init hooks.
 
-## Input configuration
+The values `maxPlayers` and `playersPerMonitor` only describe Nucleus UI metadata. They do not prove that Assetto Corsa supports four clients locally.
 
-- **Keyboard/mouse:** one standard keyboard player.
-- **Multiple keyboards/mice:** enabled for Proto Input. Requires physically distinct devices; one keyboard cannot act as four separate keyboards.
-- **XInput:** enabled for Xbox-compatible controllers. This is the preferred controller path.
-- **DirectInput:** visible/enabled for device discovery, including compatible wheels. Per-instance isolation and force feedback are not guaranteed; test each wheel and pedal set separately.
-- **PlayStation controllers:** use an XInput translation layer such as DS4Windows if needed, and avoid double input by hiding the native device when appropriate.
+## Input guidance
 
-The handler uses the documented Proto Input pattern: enable multiple keyboard/mouse selection and explicitly disable deprecated legacy keyboard/mouse hooks. See the Proto Input documentation linked below.
+- **Keyboard:** one shared physical keyboard is one Nucleus keyboard player.
+- **Multiple keyboards/mice:** requires separate physical devices and Proto Input routing; a single keyboard cannot be divided into four independent devices.
+- **XInput:** preferred first test for Xbox-compatible controllers.
+- **DirectInput:** exposed for wheels/pedals and DInput controllers, but per-device isolation and force feedback are driver/game dependent and unverified.
+- **PlayStation pads:** if the game/Nucleus path does not see them as XInput, use a supported XInput translation layer and avoid duplicate native + emulated devices.
+
+The handler deliberately leaves Goldberg/Steam emulation disabled. Native LAN and legitimate multi-client launch must be tested first. Do not replace Steam API DLLs or bypass DRM.
 
 ## Install
 
 1. Close Nucleus Co-op.
 2. Copy `AssettoCorsa4PLAN.js` into `NucleusCoop/handlers/`.
-3. Start Nucleus and use **Search Game** / refresh.
-4. Add the executable `acs.exe` from the Steam Assetto Corsa folder.
-5. Start with one instance, then two.
-6. Assign separate controllers or physical keyboard/mouse devices to each instance.
-7. For multiple keyboards/mice, wait until windows are arranged and press **End** to lock input if required by the Nucleus setup.
-8. Join the same LAN server manually from each AC client.
+3. Refresh/restart Nucleus and add `acs.exe` from the Steam Assetto Corsa folder.
+4. Begin with one instance, then two.
+5. Assign input devices in Nucleus.
+6. Start a simple LAN server separately and manually join each client.
+7. Only test clients 3 and 4 after the two-client LAN and input-isolation tests pass.
 
-## Four-player / two-monitor layout
+For Nucleus versions supporting handler drag-and-drop, dropping the .js file onto the Nucleus window can also start the import flow.
 
-Nucleus UI controls the actual screen layout. Assign players 1 and 2 to monitor 1 and players 3 and 4 to monitor 2. `MaxPlayersOneMonitor = 2` is descriptive metadata; it does not force the layout.
+## Two monitors
 
-## Do not bypass Steam protection
+Nucleus controls the actual screen layout. Assign players 1 and 2 to monitor 1 and players 3 and 4 to monitor 2. The handler's `playersPerMonitor=2` is only metadata; choose the layout in Nucleus.
 
-This project does not replace Steam API DLLs, remove DRM, or enable Goldberg emulation. If Steam prevents a second legitimate client from launching, stop and record the error. Do not download replacement Steam DLLs or use DRM-removal patches.
+## Why this handler is conservative
 
-## Test order
+The official Nucleus development guide recommends proving multiple instances launch before testing connectivity, and testing input restrictions only after that. XInput is generally easier to isolate than DirectInput; DInput isolation is limited. The current handler therefore does not kill mutexes, rename executables, or enable Goldberg without evidence.
 
-See [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md). Do not test four clients until the two-client LAN test and input isolation pass.
+## Test matrix
+
+See [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md). Record the Nucleus version, controller/wheel models, AC client logs, server logs and exact error messages. Do not mark untested features as working.
 
 ## References
 
-- [Nucleus handler API](https://www.splitscreen.me/docs/handler-api/)
-- [Nucleus Proto Input guide](https://www.splitscreen.me/docs/proto/)
-- [Nucleus handler development guide](https://www.splitscreen.me/docs/create-handlers/)
-- [Nucleus usage guide](https://www.splitscreen.me/docs/usage/)
-- [Assetto Corsa server setup](https://assettoserver.org/docs/next/intro/)
+- https://splitscreen.me/docs/create-handlers/
+- https://splitscreen.me/docs/proto/
+- https://github.com/SplitScreen-Me/splitscreenme-nucleus/releases

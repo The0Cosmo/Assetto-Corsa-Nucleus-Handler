@@ -1,55 +1,85 @@
 # Assetto Corsa — Nucleus Co-op Handler
 
-**Repository:** The0Cosmo/Assetto-Corsa-Nucleus-Handler  
+**Repository:** [The0Cosmo/Assetto-Corsa-Nucleus-Handler](https://github.com/The0Cosmo/Assetto-Corsa-Nucleus-Handler)  
 **Development branch:** `develop/handler-v0.1`  
-**Status:** experimental; not validated on the target gaming PC.
+**Status:** experimental; static validation and simulation run in CI, but live game/device tests are still required.
 
-## Existing project reused
+## Goal
 
-This is the user's existing Assetto Corsa Nucleus handler repository. I inspected its current README, handler source, test matrix and contribution guide and continued that project instead of creating a second repository. The separate `Assetto-Corsa-Mod-Doctor` project is a mod diagnostic/repair utility, not the handler.
+Run up to four independent Assetto Corsa clients through Nucleus Co-op on one Windows PC, with two clients on each of two monitors. The target is a configurable mix of keyboard/mouse, XInput controllers, DirectInput gamepads and steering wheels.
 
-## Configurable handler
+**Important:** Nucleus' player-count fields only describe the handler's layout metadata. They do not add split-screen or multiplayer to Assetto Corsa. Each client must connect to the same LAN/dedicated Assetto Corsa server. The game, Steam, server and input hardware must all allow the intended setup.
 
-Edit the `AC4P` object at the top of `AssettoCorsa4PLAN.js`. It exposes player count display, keyboard, multiple physical keyboards/mice, XInput, DirectInput, per-instance Documents, symlink mode, start delay, and optional focus/init hooks.
+## Configure from Nucleus
 
-The values `maxPlayers` and `playersPerMonitor` only describe Nucleus UI metadata. They do not prove that Assetto Corsa supports four clients locally.
+After importing the handler, open its game options. You can independently select:
 
-## Input guidance
+| Option | Use |
+|---|---|
+| Multiple keyboards and mice | Enables Proto Input keyboard/mouse routing for separate physical devices |
+| XInput controller routing | Enables Xbox/XInput gamepad routing |
+| DirectInput device mode | Native for wheels/pedals/shifters; translate to XInput for generic DirectInput pads; or disabled |
+| OpenXinput | Optional virtual XInput layer |
+| Proto Input focus hooks | Helps background instances keep receiving their assigned input |
+| Launch delay | Gives the PC time to initialize Content Manager/CSP/game clients between launches |
 
-- **Keyboard:** one shared physical keyboard is one Nucleus keyboard player.
-- **Multiple keyboards/mice:** requires separate physical devices and Proto Input routing; a single keyboard cannot be divided into four independent devices.
-- **XInput:** preferred first test for Xbox-compatible controllers.
-- **DirectInput:** exposed for wheels/pedals and DInput controllers, but per-device isolation and force feedback are driver/game dependent and unverified.
-- **PlayStation pads:** if the game/Nucleus path does not see them as XInput, use a supported XInput translation layer and avoid duplicate native + emulated devices.
+Recommended starting setup:
+- Keyboard/mouse: **Enabled** only when using a keyboard/mouse player or separate physical devices.
+- XInput: **Enabled** for Xbox-style controllers.
+- DirectInput: **Native (wheels/pedals)** for wheels, pedals and shifters. Select **Translate to XInput** for generic DirectInput gamepads instead. These modes are mutually exclusive.
+- OpenXinput and focus hooks: keep their default values for the first test; change one option at a time when diagnosing a device.
+- Launch delay: **12000 ms** initially. Increase it if later clients fail during startup.
 
-The handler deliberately leaves Goldberg/Steam emulation disabled. Native LAN and legitimate multi-client launch must be tested first. Do not replace Steam API DLLs or bypass DRM.
+Nucleus device selection still matters: assign each controller or physical keyboard/mouse to the intended player before starting the game.
 
-## Install
+## Device limitations
+
+- One physical keyboard is one shared input device. It cannot be split into four independent keyboards.
+- Multiple keyboard/mouse players require separate physical devices and Proto Input routing.
+- XInput is the first controller mode to test for Xbox-compatible gamepads.
+- Native DirectInput mode is intended for compatible wheels/pedals/shifters. Per-instance isolation and force feedback depend on the wheel driver and Assetto Corsa; they are not yet certified.
+- DirectInput-to-XInput translation is intended for generic gamepads, not steering wheels. Do not choose it when the same player needs native wheel force feedback.
+- PlayStation controllers may need an XInput translation layer such as DS4Windows. Avoid exposing both the native and translated device if that causes double input.
+- The handler cannot turn one device into four separate physical devices.
+
+See [docs/DEVICE-CONFIGURATION.md](docs/DEVICE-CONFIGURATION.md).
+
+## Install the source handler
 
 1. Close Nucleus Co-op.
 2. Copy `AssettoCorsa4PLAN.js` into `NucleusCoop/handlers/`.
-3. Refresh/restart Nucleus and add `acs.exe` from the Steam Assetto Corsa folder.
-4. Begin with one instance, then two.
-5. Assign input devices in Nucleus.
-6. Start a simple LAN server separately and manually join each client.
-7. Only test clients 3 and 4 after the two-client LAN and input-isolation tests pass.
+3. Restart/refresh Nucleus and add the Steam game's `acs.exe` if asked.
+4. Start with one instance, assign one device and check steering/throttle/brake.
+5. Then test two instances with two independent inputs.
+6. Only after two clients pass the same-server test should you attempt four.
 
-For Nucleus versions supporting handler drag-and-drop, dropping the .js file onto the Nucleus window can also start the import flow.
+## Four players on two monitors
 
-## Two monitors
+Nucleus controls the actual window layout. In its player setup, place P1/P2 on monitor 1 and P3/P4 on monitor 2. `MaxPlayersOneMonitor = 2` is only a layout hint; it does not force the layout. Use windowed/borderless mode as required by the Nucleus arrangement.
 
-Nucleus controls the actual screen layout. Assign players 1 and 2 to monitor 1 and players 3 and 4 to monitor 2. The handler's `playersPerMonitor=2` is only metadata; choose the layout in Nucleus.
+## Separate configuration and shared mod folders
 
-## Why this handler is conservative
+The handler gives instances separate Nucleus Documents environments for per-player Assetto Corsa settings and controls. The game/mod install is shared through symlink mode to avoid copying the large `content`, `extension`, SRP and Pure folders four times. Do not change or update mods while a multi-instance session is running.
 
-The official Nucleus development guide recommends proving multiple instances launch before testing connectivity, and testing input restrictions only after that. XInput is generally easier to isolate than DirectInput; DInput isolation is limited. The current handler therefore does not kill mutexes, rename executables, or enable Goldberg without evidence.
+## Multiplayer prerequisites and Steam
 
-## Test matrix
+The handler does not replace Steam API DLLs, remove DRM, enable Goldberg emulation or patch game files. If Steam or the game refuses a second legitimate client, stop and capture the message/logs. Do not use replacement Steam DLLs or DRM-removal patches to force extra copies.
 
-See [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md). Record the Nucleus version, controller/wheel models, AC client logs, server logs and exact error messages. Do not mark untested features as working.
+See [docs/MULTIPLAYER-PREREQUISITES.md](docs/MULTIPLAYER-PREREQUISITES.md).
 
-## References
+## Build the importable .nc
 
-- https://splitscreen.me/docs/create-handlers/
-- https://splitscreen.me/docs/proto/
-- https://github.com/SplitScreen-Me/splitscreenme-nucleus/releases
+GitHub Actions uses the Nucleus DevTools CLI to lint, simulate and package the handler using the official `.nc` package layout. The workflow uploads:
+- `AssettoCorsa4PLAN.nc`
+- `AssettoCorsa4PLAN.jpeg` cover artwork
+- the package's companion scripts
+
+Open the repository's **Actions → Validate and package → latest successful run → Artifacts** and download `AssettoCorsa4PLAN-package`. Do not rename an arbitrary ZIP to `.nc`; use the generated package.
+
+The cover is a separate Nucleus UI asset. After extracting the artifact, run:
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\AssettoCorsa4PLAN\Install-Cover.ps1
+```
+Or pass the Nucleus root with `-NucleusRoot "C:\\Path\\To\\NucleusCoop"`.
+
+See [docs/TEST-PLAN.md](docs/TEST-PLAN.md) and [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md). Do not mark live tests as passed unless they were performed on the target PC with the actual devices.

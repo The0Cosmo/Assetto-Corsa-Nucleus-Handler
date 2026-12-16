@@ -253,13 +253,17 @@ Game.Play = function () {
     Game.ProtoInput.SendMouseMovementMessages = kbmEnabled;
     Game.ProtoInput.SendKeyboardButtonMessages = kbmEnabled;
 
-    Game.ProtoInput.XinputHook = xinputEnabled;
-    Game.ProtoInput.UseOpenXinput = (xinputEnabled && openXinput !== "Disabled");
+    /* DInput-to-XInput redirection needs the XInput receiver even when the
+       standalone XInput option is Disabled. Keep the two paths coherent. */
+    var dinputTranslated = (dinputMode === "Translate to XInput (generic pads)");
+    var xinputRouteEnabled = (xinputEnabled || dinputTranslated);
+    Game.ProtoInput.XinputHook = xinputRouteEnabled;
+    Game.ProtoInput.UseOpenXinput = (xinputRouteEnabled && openXinput !== "Disabled");
 
     /* The modes are mutually exclusive: native DInput for wheels/pedals,
        DInput-to-XInput for generic pads, or disabled. */
     Game.ProtoInput.DinputDeviceHook = (dinputMode === "Native (wheels/pedals)");
-    Game.ProtoInput.UseDinputRedirection = (dinputMode === "Translate to XInput (generic pads)");
+    Game.ProtoInput.UseDinputRedirection = dinputTranslated;
     Game.ProtoInput.DinputHookAlsoHooksGetDeviceState = false;
 
     Game.ProtoInput.FocusHooks = (focus !== "Disabled");

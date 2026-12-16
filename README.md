@@ -26,7 +26,7 @@ After importing the handler, open its game options. You can independently select
 Recommended starting setup:
 - Keyboard/mouse: **Enabled** only when using a keyboard/mouse player or separate physical devices.
 - XInput: **Enabled** for Xbox-style controllers.
-- DirectInput: **Native (wheels/pedals)** for wheels, pedals and shifters. Select **Translate to XInput** for generic DirectInput gamepads instead. These modes are mutually exclusive.
+- DirectInput: **Native (wheels/pedals)** for wheels, pedals and shifters. Select **Translate to XInput** for generic DirectInput gamepads instead. These modes are mutually exclusive. Translation automatically enables the XInput receiving hook even if the standalone XInput option is disabled.
 - OpenXinput and focus hooks: keep their default values for the first test; change one option at a time when diagnosing a device.
 - Launch delay: **12000 ms** initially. Increase it if later clients fail during startup.
 

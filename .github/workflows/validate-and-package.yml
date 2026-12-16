@@ -1,0 +1,69 @@
+name: Validate and package
+on:
+  push:
+    branches:
+      - develop/handler-v0.1
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-package:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout handler repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Checkout Nucleus DevTools
+        uses: actions/checkout@v4
+        with:
+          repository: Snailedlt/nucleus-devtools
+          path: tools/nucleus-devtools
+
+      - name: Install Nucleus DevTools dependencies
+        shell: pwsh
+        run: npm ci --prefix tools/nucleus-devtools
+
+      - name: Build Nucleus DevTools CLI
+        shell: pwsh
+        run: npm run build --prefix tools/nucleus-devtools
+
+      - name: Lint handler against Nucleus API
+        shell: pwsh
+        run: node tools/nucleus-devtools/dist/cli.js lint AssettoCorsa4PLAN.js --verbose
+
+      - name: Simulate four-player setup
+        shell: pwsh
+        run: node tools/nucleus-devtools/dist/cli.js simulate AssettoCorsa4PLAN.js --players 4 --resolution 1920x1080 --keyboard 1
+
+      - name: Generate Nucleus cover
+        shell: pwsh
+        run: .\scripts\New-Cover.ps1 -OutputPath .\AssettoCorsa4PLAN\AssettoCorsa4PLAN.jpeg
+
+      - name: Build official .nc handler package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .\dist | Out-Null
+          node tools/nucleus-devtools/dist/cli.js package AssettoCorsa4PLAN.js --out .\dist\AssettoCorsa4PLAN.nc
+
+      - name: Upload import package and cover
+        uses: actions/upload-artifact@v4
+        with:
+          name: AssettoCorsa4PLAN-package
+          path: |
+            dist/AssettoCorsa4PLAN.nc
+            AssettoCorsa4PLAN/AssettoCorsa4PLAN.jpeg
+            AssettoCorsa4PLAN/Install-Cover.ps1
+            AssettoCorsa4PLAN/README.txt
+          if-no-files-found: error
+          retention-days: 30

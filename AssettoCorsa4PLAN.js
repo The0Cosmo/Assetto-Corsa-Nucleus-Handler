@@ -1,52 +1,55 @@
 /*
  * Assetto Corsa — Nucleus Co-op experimental LAN handler
- * Repository: The0Cosmo/Assetto-Corsa-Nucleus-Handler
- * Target: Steam Assetto Corsa (AppID 244210), acs.exe
+ * Steam AppID: 244210 | Process: acs.exe
  *
- * IMPORTANT:
- * This handler only starts and arranges game instances and routes supported input.
- * It does NOT add split-screen or multiplayer code to Assetto Corsa.
- * Every client must independently connect to the same AC dedicated/LAN server.
+ * IMPORTANT: This handler does not add multiplayer to Assetto Corsa.
+ * Every client must independently join the same AC dedicated/LAN server.
+ * Compatibility is unverified. Test 1 client, then 2, then 4.
+ * No Steam API DLLs are replaced, no DRM is removed, and Goldberg is not enabled.
  *
- * Compatibility is unverified until tested on the user's actual PC.
- * Begin with ONE instance, then TWO. Do not start four before the two-client
- * same-server test and per-device input-isolation test pass.
- *
- * No Steam API DLLs are replaced, no DRM is removed, and no Goldberg/Steam
- * emulation is enabled by this handler.
+ * USER CONFIGURATION — edit only this block first.
  */
+var AC4P = {
+    maxPlayers: 4,                 // Nucleus display maximum, not proof of 4P support
+    playersPerMonitor: 2,          // display hint only
+    keyboard: true,                // one shared physical keyboard
+    keyboardFirst: false,
+    multipleKeyboardsMice: true,   // separate physical devices; Proto Input required
+    xinput: true,                  // Xbox/XInput gamepads
+    directInput: true,             // compatible DInput wheels/pedals; isolation not guaranteed
+    separateDocuments: true,       // per-instance Documents profile
+    symlinkGame: true,             // avoids duplicating the large modded AC folder
+    startDelayMs: 8000,
+    focusHooks: false,             // enable only if background clients lose focus/input
+    initHook: false                // enable only if duplicate-instance prevention is confirmed
+};
 
 Game.GameName = "Assetto Corsa LAN (Experimental 4P)";
 Game.GUID = "AssettoCorsa4PLAN";
 Game.SteamID = "244210";
 Game.ExecutableName = "acs.exe";
 
-Game.MaxPlayers = 4;
-Game.MaxPlayersOneMonitor = 2;
-
-/* Assetto Corsa stores per-user controls/configuration under Documents.
-   Nucleus should give each instance its own Documents environment. */
-Game.UseNucleusEnvironment = true;
-Game.DocumentsConfigPath = "Assetto Corsa";
-Game.ForceDocumentsConfigCopy = true;
-
-/* Keep the existing modded installation shared; never duplicate or rewrite
-   the large content/extension folders for each instance. */
-Game.SymlinkGame = false;
-
-/* Standard handler launch pacing. */
+Game.MaxPlayers = AC4P.maxPlayers;
+Game.MaxPlayersOneMonitor = AC4P.playersPerMonitor;
 Game.HandlerInterval = 100;
-Game.PauseBetweenStarts = 7000;
+Game.PauseBetweenStarts = AC4P.startDelayMs;
 
-/* Input: one normal keyboard player plus separately selectable physical
-   keyboards/mice through Proto Input. One physical keyboard cannot be split
-   between multiple instances. */
-Game.SupportsKeyboard = true;
-Game.KeyboardPlayerFirst = false;
-Game.SupportsMultipleKeyboardsAndMice = true;
+/* AC stores controls and settings under Documents\Assetto Corsa.
+   Nucleus' environment is intended to keep per-instance configuration separate. */
+Game.UseNucleusEnvironment = AC4P.separateDocuments;
+Game.DocumentsConfigPath = "Assetto Corsa";
 
-/* Proto Input replaces the legacy multi-keyboard/mouse hooks.
-   The legacy hooks below must explicitly remain disabled. */
+/* The full game and mod installation is large. Symlink mode avoids four full copies.
+   Do not manually edit the symlinked game content while sessions are running. */
+Game.SymlinkGame = AC4P.symlinkGame;
+
+/* One physical keyboard is shared input for one player. Multiple independent keyboards
+   require separate hardware and Nucleus Proto Input; they are not created by this flag. */
+Game.SupportsKeyboard = AC4P.keyboard;
+Game.KeyboardPlayerFirst = AC4P.keyboardFirst;
+Game.SupportsMultipleKeyboardsAndMice = AC4P.multipleKeyboardsMice;
+
+/* Proto Input path: legacy keyboard/mouse hooks are deliberately disabled. */
 Game.HookSetCursorPos = false;
 Game.HookGetCursorPos = false;
 Game.HookGetKeyState = false;
@@ -67,21 +70,18 @@ Game.HookReRegisterRawInputMouse = false;
 Game.HookReRegisterRawInputKeyboard = false;
 Game.DrawFakeMouseCursor = false;
 
-/* Controller visibility in Nucleus.
-   XInput is the preferred isolation path for Xbox-compatible controllers.
-   DInput is left enabled for device discovery (e.g. wheels), but Nucleus'
-   per-device DInput isolation is limited and must be validated per device. */
-Game.Hook.XInputEnabled = true;
-Game.Hook.DInputEnabled = true;
+/* Device discovery and routing. XInput is the first-choice controller path.
+   DInput is exposed for wheels/pedals, but per-instance DInput routing and FFB
+   must be validated on the actual device and driver. */
+Game.Hook.XInputEnabled = AC4P.xinput;
+Game.Hook.DInputEnabled = AC4P.directInput;
 Game.Hook.DInputForceDisable = false;
 Game.Hook.XInputReroute = false;
 Game.UseDevReorder = false;
 Game.UseX360ce = false;
 
-/* Proto Input device routing hooks. These are configuration hooks, not a
-   guarantee that every wheel/FFB driver or game input API is isolated. */
-Game.ProtoInput.XinputHook = true;
-Game.ProtoInput.DinputDeviceHook = true;
+Game.ProtoInput.XinputHook = AC4P.xinput;
+Game.ProtoInput.DinputDeviceHook = AC4P.directInput;
 Game.ProtoInput.RegisterRawInputHook = true;
 Game.ProtoInput.GetRawInputDataHook = true;
 Game.ProtoInput.MessageFilterHook = true;
@@ -92,13 +92,17 @@ Game.ProtoInput.GetAsyncKeyStateHook = true;
 Game.ProtoInput.GetKeyboardStateHook = true;
 Game.ProtoInput.CursorVisibilityHook = true;
 Game.ProtoInput.ClipCursorHook = true;
-Game.ProtoInput.FocusHooks = true;
+Game.ProtoInput.FocusHooks = AC4P.focusHooks;
 
-/* Lock routed input after instances have started. END toggles lock/unlock. */
+/* Leave input unlocked during setup. END toggles Nucleus input lock when ready. */
 Game.LockInputAtStart = false;
 Game.LockInputToggleKey = 0x23;
 Game.ProtoInput.FreezeExternalInputWhenInputNotLocked = true;
 
-/* No forced admin elevation and no different-Windows-user launch. */
-Game.RequiresAdmin = false;
-Game.LaunchAsDifferentUsers = false;
+/* Focus/init workarounds are opt-in. Avoid enabling unneeded hooks before a baseline test. */
+Game.Hook.ForceFocus = AC4P.focusHooks;
+Game.HookFocus = AC4P.focusHooks;
+Game.HookInit = AC4P.initHook;
+
+/* Deliberately no Goldberg/Steam emulation. First establish whether native LAN and
+   legitimate Steam multi-client launch work. Never patch Steam API/DRM files. */

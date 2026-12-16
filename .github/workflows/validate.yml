@@ -1,0 +1,31 @@
+name: Validate handler
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JavaScript syntax
+        shell: pwsh
+        run: |
+          $node = Get-Command node -ErrorAction SilentlyContinue
+          if (-not $node) { throw "Node.js is required on the runner." }
+          node --check .\AssettoCorsa4PLAN.js
+      - name: Check required handler settings
+        shell: pwsh
+        run: |
+          $s = Get-Content .\AssettoCorsa4PLAN.js -Raw
+          $required = @(
+            'Game.ExecutableName = "acs.exe";',
+            'Game.MaxPlayers = 4;',
+            'Game.SupportsKeyboard = true;',
+            'Game.SupportsMultipleKeyboardsAndMice = true;',
+            'Game.ProtoInput.XinputHook = true;'
+          )
+          foreach ($item in $required) {
+            if (-not $s.Contains($item)) { throw "Missing required setting: $item" }
+          }

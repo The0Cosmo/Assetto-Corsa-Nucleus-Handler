@@ -13,16 +13,16 @@ GitHub Actions runs Nucleus DevTools lint, four-player simulation, cover generat
 ## Phase 2 — one-client baseline
 
 - Import handler and select the Steam install's `acs.exe` as the game process.
-- When prompted, select the user's `Content Manager.exe` as the external launcher.
-- Open Content Manager normally once beforehand; verify its Assetto Corsa root path and confirm the intended mods/CSP/Pure are available.
-- Start exactly one Nucleus player. Use Content Manager to start a car/track/session.
-- Confirm Nucleus detects and positions the resulting `acs.exe` window (not the Content Manager UI window).
+- When prompted, select the Content Manager executable (`Content Manager.exe` or `ContentManager.exe`) as external launcher.
+- Verify the launcher starts with the user's configuration. Nucleus seeds `%LOCALAPPDATA%\\AcTools Content Manager` and `Documents\\Assetto Corsa` into that player's private environment on first use.
+- Keep window selection on Automatic for the first check. Start exactly one Nucleus player; choose car, track and session in Content Manager and click Go/Drive during the configured process-grab delay.
+- Confirm Nucleus automatically detects the unassigned `acs.exe` and positions/resizes its main game window. Then repeat in Manual mode and explicitly select the `acs` process (not Content Manager) from Nucleus' process picker.
 - Verify controls in AC: keyboard, XInput pad or native DirectInput wheel; save the working controls profile.
 
 ## Phase 3 — two-client technical test
 
-- Start two Nucleus instances with a 12–20 second delay.
-- Confirm that Content Manager can open two independent launcher instances and start two separate `acs.exe` clients. If it reuses a single existing Content Manager window or profile, stop and solve per-instance Content Manager isolation before continuing.
+- Start two Nucleus instances with a 12–20 **second** delay (the Nucleus option is seconds, not milliseconds).
+- Confirm that the separately seeded Content Manager player profiles can start two separate `acs.exe` clients. If the launcher reuses one existing CM window/profile, stop and investigate single-instance behavior before continuing.
 - Confirm that Steam/game allows both legitimate clients to stay open.
 - Join both clients to one simple LAN server.
 - Verify both cars are visible and can drive.

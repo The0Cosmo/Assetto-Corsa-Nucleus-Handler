@@ -12,14 +12,17 @@ GitHub Actions runs Nucleus DevTools lint, four-player simulation, cover generat
 
 ## Phase 2 — one-client baseline
 
-- Import handler and select `acs.exe`.
-- Start exactly one instance.
-- Verify controls in AC: keyboard, XInput pad or native DirectInput wheel.
-- Save the working controls profile.
+- Import handler and select the Steam install's `acs.exe` as the game process.
+- When prompted, select the user's `Content Manager.exe` as the external launcher.
+- Open Content Manager normally once beforehand; verify its Assetto Corsa root path and confirm the intended mods/CSP/Pure are available.
+- Start exactly one Nucleus player. Use Content Manager to start a car/track/session.
+- Confirm Nucleus detects and positions the resulting `acs.exe` window (not the Content Manager UI window).
+- Verify controls in AC: keyboard, XInput pad or native DirectInput wheel; save the working controls profile.
 
 ## Phase 3 — two-client technical test
 
-- Start two instances with a 12–20 second delay.
+- Start two Nucleus instances with a 12–20 second delay.
+- Confirm that Content Manager can open two independent launcher instances and start two separate `acs.exe` clients. If it reuses a single existing Content Manager window or profile, stop and solve per-instance Content Manager isolation before continuing.
 - Confirm that Steam/game allows both legitimate clients to stay open.
 - Join both clients to one simple LAN server.
 - Verify both cars are visible and can drive.
@@ -28,7 +31,7 @@ GitHub Actions runs Nucleus DevTools lint, four-player simulation, cover generat
 ## Phase 4 — four-client test
 
 - Do not proceed until Phase 3 passes.
-- Start four clients with a 12–20 second launch delay.
+- Start four clients with a 12–20 second launch delay. Verify each client is launched from its own Content Manager session and that Nucleus associates each `acs.exe` process with the correct player.
 - Join all four to the same server as distinct clients.
 - Verify all input routes independently.
 - Arrange P1/P2 on monitor 1 and P3/P4 on monitor 2 through Nucleus' layout UI.

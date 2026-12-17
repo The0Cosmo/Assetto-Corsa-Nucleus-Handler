@@ -1,45 +1,21 @@
 # AssettoCorsa4P_USB_PACKAGE
 
-Area dedicata al pacchetto USB di Assetto Corsa per Nucleus Co-op (fino a 4 giocatori).
+The uploaded archive has been inspected and rebuilt with two corrections. The corrected archive is kept in this folder.
 
-> Stato: spazio di raccolta predisposto. Il pacchetto originale non è ancora stato caricato in questa cartella, quindi il codice non è stato ancora verificato da questa copia.
+## Files
+- `AssettoCorsa4P_USB_PACKAGE.zip`: rebuilt outer package.
+- `handler.js`: corrected source used inside the nested `.nc`.
+- `REVIEW.md`: verification findings and remaining real-world test requirements.
 
-## Carica qui il pacchetto
+## Corrections included in the ZIP and nested .nc
+1. Content Manager launcher selection now uses `Content Manager.exe|NucleusDefined`, matching the documented Nucleus launcher-selection format.
+2. Launch-delay options remain expressed in seconds in the Nucleus UI, but are converted to milliseconds when assigned to `Game.PauseBetweenStarts`. The Nucleus handler guide specifies this property in milliseconds.
+3. Missing/empty saved options continue to fall back to their defaults through the `opt()` helper.
 
-1. Apri questa cartella su GitHub:
-   `packages/AssettoCorsa4P_USB_PACKAGE/`
-2. Premi **Add file → Upload files**.
-3. Carica `AssettoCorsa4P_USB_PACKAGE.zip` oppure, preferibilmente, i file sorgente estratti.
-4. Scrivi un messaggio di commit come `Add AssettoCorsa4P USB package for review` e premi **Commit changes**.
+## Install
+Use the latest `AssettoCorsa4P_USB_PACKAGE.zip` in this folder. Extract it and import `AssettoCorsa4PLAN.nc` into Nucleus Co-op. The first setup should identify `acs.exe` as the game process and select the installed Content Manager executable when Nucleus asks for the launcher.
 
-Cartella pronta per l'upload: [packages/AssettoCorsa4P_USB_PACKAGE](https://github.com/The0Cosmo/Assetto-Corsa-Nucleus-Handler/tree/main/packages/AssettoCorsa4P_USB_PACKAGE).
+## Test status
+The outer ZIP and inner .nc structure, entry sizes and CRC checks passed. JavaScript syntax parsing and default/custom option simulations passed. Real Assetto Corsa launches, Steam multi-client behavior, same-server LAN connectivity, window positioning, controller isolation and four-player operation have **not** been tested on the target Windows PC.
 
-## Cosa controlleremo dopo l'upload
-
-- Struttura dell'archivio esterno e del file `.nc`.
-- `handler.js`: sintassi JavaScript ES5, valori predefiniti e opzioni mancanti.
-- Comportamento di `Game.LauncherExe` e avvio di Content Manager.
-- Registrazione e isolamento di tastiere, mouse, XInput e DirectInput.
-- Script PowerShell per installare la copertina: percorsi, backup e gestione errori.
-- Coerenza tra file sorgenti, copertina, README e pacchetto finale.
-
-## Struttura attesa da verificare
-
-Il pacchetto descritto finora contiene un archivio `.nc` che a sua volta è un archivio ZIP con handler, copertina, script PowerShell e README. La struttura effettiva verrà verificata sul file caricato: non si presume che i nomi o i percorsi interni siano corretti.
-
-## Regole di sicurezza e test
-
-- Non includere token, password, chiavi o dati personali.
-- Non includere DLL Steam sostitutive, patch DRM o emulatori Steam.
-- Non considerare il pacchetto funzionante solo perché l'archivio si apre o la sintassi è valida.
-- Prima prova con un giocatore, poi due; passa a quattro solo dopo aver verificato avvio, server LAN e isolamento degli input.
-
-## Rapporto di verifica
-
-Dopo l'upload aggiungeremo qui:
-- versione e hash del pacchetto analizzato;
-- controlli statici e simulazioni eseguite;
-- problemi trovati e correzioni;
-- esiti dei test reali su Windows/Nucleus Co-op.
-
-I test reali non saranno dichiarati superati finché non saranno eseguiti sul PC con Nucleus Co-op e Assetto Corsa.
+Start with one client, then two. Do not treat the four-player target as confirmed until those real tests pass.

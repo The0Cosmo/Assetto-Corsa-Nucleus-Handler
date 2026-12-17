@@ -1,6 +1,6 @@
 /*
  * Assetto Corsa — Nucleus Co-op handler (experimental LAN multi-instance)
- * Steam AppID: 244210 | Launcher: Content Manager | Game window process: acs.exe
+ * Steam AppID: 244210 | Launcher: Content Manager | Game process/window: acs.exe
  *
  * This handler does not add multiplayer to Assetto Corsa. Each client must
  * connect to the same LAN/dedicated server. Four clients are a target, not a
@@ -16,7 +16,8 @@
 var AC4P = {
     maxPlayers: 4,
     playersPerMonitor: 2,
-    startDelayMs: 12000,
+    startDelaySeconds: 12,
+    processGrabDelaySeconds: 30,
     separateDocuments: true,
     symlinkGame: true,
     symlinkFolders: true
@@ -32,7 +33,12 @@ var AC4P_DINPUT_MODES = [
     "Translate to XInput (generic pads)",
     "Disabled"
 ];
-var AC4P_START_DELAYS = ["8000", "12000", "16000", "20000", "30000"];
+var AC4P_START_DELAYS = ["8", "12", "16", "20", "30"];
+var AC4P_PROCESS_GRAB_DELAYS = ["15", "30", "45", "60"];
+var AC4P_WINDOW_MODES = [
+    "Automatic (detect acs.exe)",
+    "Manual (choose acs.exe)"
+];
 
 Game.AddOption(
     "Multiple keyboards and mice",
@@ -70,11 +76,25 @@ Game.AddOption(
     "Enabled"
 );
 Game.AddOption(
-    "Delay between client launches (milliseconds)",
-    "Increase this if Content Manager, CSP or the PC need more time between Assetto Corsa instances.",
+    "Delay between client launches (seconds)",
+    "Wait between starting each player's Content Manager instance. These values are seconds, not milliseconds.",
     "AC4P_StartDelay",
     AC4P_START_DELAYS,
-    "12000"
+    "12"
+);
+Game.AddOption(
+    "Time to start a session in Content Manager (seconds)",
+    "After opening Content Manager, Nucleus waits this long before searching for the new acs.exe game window. Use the time to select car, track and session, then press Go/Drive.",
+    "AC4P_ProcessGrabDelay",
+    AC4P_PROCESS_GRAB_DELAYS,
+    "30"
+);
+Game.AddOption(
+    "Game window selection",
+    "Automatic detects an unassigned acs.exe process. Manual always opens Nucleus' process picker so you can select the acs.exe game process yourself.",
+    "AC4P_WindowMode",
+    AC4P_WINDOW_MODES,
+    "Automatic (detect acs.exe)"
 );
 
 /* -------------------------------------------------------------------------
@@ -83,23 +103,37 @@ Game.AddOption(
 Game.GameName = "Assetto Corsa LAN (Experimental 4P)";
 Game.GUID = "AssettoCorsa4PLAN";
 Game.SteamID = "244210";
-/* Content Manager is the launcher; Nucleus follows acs.exe for the real game window. */
+/* Nucleus asks for the Content Manager EXE once. No filename filter is used,
+   because installs may call it Content Manager.exe or ContentManager.exe.
+   The launcher starts CM; Nucleus tracks only acs.exe as the actual game. */
 Game.ExecutableName = "acs.exe";
-Game.LauncherExe = "Content Manager.exe|NucleusDefined";
+Game.LauncherExe = "NucleusDefined";
 Game.LauncherExeIgnoreFileCheck = true;
 Game.RunLauncherAndExe = false;
+
+/* Nucleus must actively position/resize the detected acs.exe main window.
+   Do not position the Content Manager launcher window. */
+Game.SupportsPositioning = true;
+
+/* Let the user finish choosing car/track/session in Content Manager before
+   Nucleus searches for the game process. This delay is in seconds. */
+Game.PauseBetweenProcessGrab = AC4P.processGrabDelaySeconds;
 
 Game.MaxPlayers = AC4P.maxPlayers;
 Game.MaxPlayersOneMonitor = AC4P.playersPerMonitor;
 Game.HandlerInterval = 100;
-Game.PauseBetweenStarts = AC4P.startDelayMs;
+Game.PauseBetweenStarts = AC4P.startDelaySeconds;
 
-/* AC stores controls and settings in Documents\Assetto Corsa.
-   Nucleus gives each instance its own Documents profile. Do not force-copy
-   settings every run: that could overwrite per-player control assignments. */
+/* Keep per-player Assetto Corsa settings/controls in separate Documents
+   profiles and seed Content Manager's own settings into each Nucleus profile.
+   Nucleus copies each path on first use; do not overwrite later player edits. */
 Game.UseNucleusEnvironment = AC4P.separateDocuments;
 Game.DocumentsConfigPath = "Assetto Corsa";
+Game.DocumentsConfigPathNoCopy = false;
 Game.ForceDocumentsConfigCopy = false;
+Game.UserProfileConfigPath = "AppData\\Local\\AcTools Content Manager";
+Game.UserProfileConfigPathNoCopy = false;
+Game.ForceUserProfileConfigCopy = false;
 
 /* AC + CSP/Pure/mod folders are large. Symlink folders instead of making
    several full copies. This means game-root files remain shared between
@@ -223,15 +257,28 @@ Game.Play = function () {
     var openXinput = Context.Options["AC4P_OpenXinput"];
     var focus = Context.Options["AC4P_FocusHooks"];
     var startDelay = Context.Options["AC4P_StartDelay"];
+    var processGrabDelay = Context.Options["AC4P_ProcessGrabDelay"];
+    var windowMode = Context.Options["AC4P_WindowMode"];
     var kbmEnabled = (kbm !== "Disabled");
     var xinputEnabled = (xinput !== "Disabled");
 
     if (startDelay !== undefined && startDelay !== null && startDelay !== "") {
         var parsedDelay = parseInt(startDelay, 10);
-        if (!isNaN(parsedDelay) && parsedDelay >= 8000 && parsedDelay <= 30000) {
+        if (!isNaN(parsedDelay) && parsedDelay >= 8 && parsedDelay <= 30) {
             Game.PauseBetweenStarts = parsedDelay;
         }
     }
+
+    if (processGrabDelay !== undefined && processGrabDelay !== null && processGrabDelay !== "") {
+        var parsedGrabDelay = parseInt(processGrabDelay, 10);
+        if (!isNaN(parsedGrabDelay) && parsedGrabDelay >= 15 && parsedGrabDelay <= 60) {
+            Game.PauseBetweenProcessGrab = parsedGrabDelay;
+        }
+    }
+
+    /* Automatic mode follows the first unassigned acs.exe process. Manual
+       mode forces Nucleus' process picker, where the user selects acs.exe. */
+    Game.ForceProcessPick = (windowMode === "Manual (choose acs.exe)");
 
     /* Turning this off disables only keyboard/mouse routing. XInput and
        DirectInput settings remain independent. */

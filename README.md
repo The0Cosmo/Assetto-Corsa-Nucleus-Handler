@@ -10,7 +10,7 @@ Run up to four independent Assetto Corsa clients through Nucleus Co-op on one Wi
 
 **Important:** Nucleus' player-count fields only describe the handler's layout metadata. They do not add split-screen or multiplayer to Assetto Corsa. Each client must connect to the same LAN/dedicated Assetto Corsa server. The game, Steam, server and input hardware must all allow the intended setup.
 
-**Launch and window handling:** the handler starts **Content Manager** (the path is selected when Nucleus asks for the launcher executable). It does **not** start `acs.exe` directly. `Game.ExecutableName = "acs.exe"` is deliberately retained so Nucleus detects, resizes and positions the actual Assetto Corsa game window—not the Content Manager interface. Content Manager must already point to your Assetto Corsa installation and have CSP/Pure/mods configured. Start the intended drive/session from Content Manager; Nucleus then follows the resulting `acs.exe` window. Multiple independent Content Manager windows and four simultaneous game clients still require a real-PC test.
+**Launch and window handling:** Nucleus asks you to select the Content Manager executable once (the file picker accepts any `.exe` name, including `Content Manager.exe` or `ContentManager.exe`). It starts that launcher but tracks **`acs.exe`**, the actual Assetto Corsa game process. `SupportsPositioning = true` explicitly enables Nucleus to resize and move the detected game window into the player's assigned screen area. In the Nucleus window-selection setting you can choose automatic detection or force the manual process picker. The manual picker lists processes by PID and process name: choose **`acs`**, not Content Manager. After opening Content Manager, Nucleus waits the configured session-start delay so you can choose car/track/session and click Go/Drive; it then detects the game process. These behaviors use Nucleus' normal launcher/process-selection flow, like the Minecraft workflow, but live testing is still required.
 
 ## Configure from Nucleus
 
@@ -23,14 +23,18 @@ After importing the handler, open its game options. You can independently select
 | DirectInput device mode | Native for wheels/pedals/shifters; translate to XInput for generic DirectInput pads; or disabled |
 | OpenXinput | Optional virtual XInput layer |
 | Proto Input focus hooks | Helps background instances keep receiving their assigned input |
-| Launch delay | Gives the PC time to initialize Content Manager/CSP/game clients between launches |
+| Delay between client launches | Wait between player launches; unit is seconds |
+| Time to start a session in Content Manager | Lets you choose the car, track and session before Nucleus searches for `acs.exe` |
+| Game window selection | Automatic detection of `acs.exe` or the manual Nucleus process picker |
 
 Recommended starting setup:
 - Keyboard/mouse: **Enabled** only when using a keyboard/mouse player or separate physical devices.
 - XInput: **Enabled** for Xbox-style controllers.
 - DirectInput: **Native (wheels/pedals)** for wheels, pedals and shifters. Select **Translate to XInput** for generic DirectInput gamepads instead. These modes are mutually exclusive. Translation automatically enables the XInput receiving hook even if the standalone XInput option is disabled.
 - OpenXinput and focus hooks: keep their default values for the first test; change one option at a time when diagnosing a device.
-- Launch delay: **12000 ms** initially. Increase it if later clients fail during startup.
+- Delay between client launches: **12 seconds** initially. This setting is in seconds, not milliseconds.
+- Time to start a session in Content Manager: **30 seconds** initially; increase to 45–60 seconds if you need more time before pressing Go/Drive.
+- Game window selection: **Automatic (detect acs.exe)** initially. Choose **Manual (choose acs.exe)** to open the Nucleus process picker for every player.
 
 Nucleus device selection still matters: assign each controller or physical keyboard/mouse to the intended player before starting the game.
 
@@ -50,19 +54,20 @@ See [docs/DEVICE-CONFIGURATION.md](docs/DEVICE-CONFIGURATION.md).
 
 1. Close Nucleus Co-op.
 2. Import the `.nc` package, or copy `AssettoCorsa4PLAN.js` into `NucleusCoop/handlers/` and refresh Nucleus.
-3. When Nucleus asks for the game executable, select the Steam installation's `acs.exe` (this is the process Nucleus will arrange on screen).
-4. When Nucleus asks for the launcher executable, select your `Content Manager.exe` (or its renamed portable-mode executable, if applicable).
-5. Before testing, open Content Manager normally once and verify that it points to the correct Assetto Corsa folder and that your CSP/Pure/mods are available.
-6. Start with one player. In Content Manager choose the car/track/session and start it; verify that Nucleus catches the resulting `acs.exe` window and places it in the selected player area.
-7. Then test two players. Confirm that two independent Content Manager launches can start two separate AC clients before attempting four.
+3. When Nucleus asks for the game executable, select the Steam installation's `acs.exe` (this is the actual game process Nucleus arranges).
+4. When Nucleus asks for the launcher executable, select the Content Manager `.exe` file. The picker accepts either common filename; do not choose `acs.exe` here.
+5. In Nucleus game options, start with **Automatic (detect acs.exe)**. The automatic mode detects a new, unassigned `acs.exe`; the **Manual** mode forces Nucleus' process picker.
+6. Start one player. Content Manager opens. Choose car, track and session, then click Go/Drive. Nucleus waits the configured time (30 seconds by default) and searches for `acs.exe`.
+7. In manual mode, select the `acs` process in the Nucleus list, not Content Manager. The list identifies processes by PID/name rather than showing live window thumbnails. In automatic mode, if the process cannot be found, Nucleus falls back to the process picker.
+8. Confirm that the actual Assetto Corsa window is resized and moved to that player's assigned area. Only then test two instances.
 
 ## Four players on two monitors
 
-Nucleus controls the actual window layout, as with other supported handlers such as Minecraft. In its player setup, assign P1/P2 to monitor 1 and P3/P4 to monitor 2. The windows Nucleus should resize and move are the **Assetto Corsa `acs.exe` windows**, not the Content Manager launcher windows. `MaxPlayersOneMonitor = 2` is only a layout hint; the final assignment is made in Nucleus' player/layout screen. Use windowed/borderless mode as required by the Nucleus arrangement.
+Nucleus controls the actual window layout, as with other supported handlers such as Minecraft. In its player setup, assign P1/P2 to monitor 1 and P3/P4 to monitor 2. The handler sets `Game.SupportsPositioning = true`, so after the process is attached Nucleus can resize and move the **Assetto Corsa `acs.exe` windows**, not the Content Manager launcher windows. `MaxPlayersOneMonitor = 2` is only a layout hint; the final assignment is made in Nucleus' player/layout screen. Use windowed/borderless mode as required by the Nucleus arrangement.
 
 ## Separate configuration and shared mod folders
 
-The handler gives instances separate Nucleus Documents environments for per-player Assetto Corsa settings and controls. The game/mod install is shared through symlink mode to avoid copying the large `content`, `extension`, SRP and Pure folders four times. Do not change or update mods while a multi-instance session is running.
+The handler gives each player a separate Nucleus environment. On first use it seeds Content Manager settings from `%LOCALAPPDATA%\\AcTools Content Manager` into that player's isolated AppData, and copies `Documents\\Assetto Corsa` for per-player controls/settings. Later launches keep each player's own copy so one player's changes do not overwrite another's. The game/mod installation remains shared through symlinks to avoid copying large `content`, `extension`, SRP and Pure folders four times. Do not update mods while a multi-instance session is running.
 
 ## Multiplayer prerequisites and Steam
 

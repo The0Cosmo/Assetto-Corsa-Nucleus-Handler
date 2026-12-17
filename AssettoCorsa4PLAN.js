@@ -1,6 +1,6 @@
 /*
  * Assetto Corsa — Nucleus Co-op handler (experimental LAN multi-instance)
- * Steam AppID: 244210 | Process: acs.exe
+ * Steam AppID: 244210 | Launcher: Content Manager | Game window process: acs.exe
  *
  * This handler does not add multiplayer to Assetto Corsa. Each client must
  * connect to the same LAN/dedicated server. Four clients are a target, not a
@@ -83,7 +83,11 @@ Game.AddOption(
 Game.GameName = "Assetto Corsa LAN (Experimental 4P)";
 Game.GUID = "AssettoCorsa4PLAN";
 Game.SteamID = "244210";
+/* Content Manager is the launcher; Nucleus follows acs.exe for the real game window. */
 Game.ExecutableName = "acs.exe";
+Game.LauncherExe = "Content Manager.exe|NucleusDefined";
+Game.LauncherExeIgnoreFileCheck = true;
+Game.RunLauncherAndExe = false;
 
 Game.MaxPlayers = AC4P.maxPlayers;
 Game.MaxPlayersOneMonitor = AC4P.playersPerMonitor;

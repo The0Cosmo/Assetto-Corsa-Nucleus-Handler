@@ -41,3 +41,17 @@ If DS4Windows or another mapper creates a virtual XInput gamepad while the real 
 6. Start a second client and verify that turning one wheel does not steer both cars.
 
 Some wheel drivers expose one base plus multiple child devices; the handler cannot guarantee that all of them can be isolated independently. Save a working single-client AC control profile before testing multiple instances.
+
+
+## Selecting and positioning the game window
+
+Nucleus tracks the real game process, **`acs.exe`**, not Content Manager:
+- **Automatic (detect acs.exe):** after the selected Content Manager launcher opens and the configured session-start delay expires, Nucleus searches for a new unassigned `acs.exe`. If it cannot find one, it falls back to its process picker.
+- **Manual (choose acs.exe):** Nucleus always opens its process picker after the delay. Select the process named **acs**; do not select Content Manager. The stock Nucleus picker shows PID/process name rather than live window thumbnails.
+- With `Game.SupportsPositioning = true`, Nucleus can resize and move the attached Assetto Corsa game window to the area assigned to that player. Set P1/P2 to monitor 1 and P3/P4 to monitor 2 in Nucleus' player layout.
+
+Before each process search, Content Manager must have started the selected car/track/session and opened the actual AC game window. The session-start delay defaults to 30 seconds and can be increased to 45 or 60 seconds. The inter-client launch delay is separately configured in **seconds** (12 seconds by default).
+
+## Per-player Content Manager configuration
+
+With the Nucleus environment enabled, the handler copies `%LOCALAPPDATA%\\AcTools Content Manager` into each player's private AppData profile on first use. It also seeds `Documents\\Assetto Corsa` separately. Nucleus keeps each player's copied profile for subsequent launches rather than overwriting it on every run. The AC install and mod folders remain shared through symlinks.

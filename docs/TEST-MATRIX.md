@@ -7,7 +7,9 @@ All live-game and hardware checks begin as **Not tested**. Static CI validation 
 | S01 | JavaScript/API lint | Nucleus DevTools CLI | No handler errors or unknown API members | CI |
 | S02 | Four-player simulation | Nucleus DevTools, 4 players, 1920x1080 | Simulation completes without handler error | CI |
 | S03 | Package structure | Nucleus DevTools package command | Valid .nc contains handler.js and matching asset folder | CI |
-| T01 | One client baseline | One AC instance, no extra hooks | Client launches normally | Not tested |
+| T00 | Content Manager launcher prompt | Import handler and select external Content Manager executable | Nucleus saves/uses the selected launcher while tracking acs.exe | Not tested |
+| T01 | One client baseline | One Content Manager instance launches AC | Nucleus detects and positions the resulting acs.exe window | Not tested |
+| T01b | Content Manager multi-instance | Two independent CM sessions | Each CM starts a separate AC client without reusing the same window/profile | Not tested |
 | T02 | Keyboard only | One client + keyboard | Keyboard controls AC | Not tested |
 | T03 | Mouse only | One client + mouse | Mouse/menu interaction remains usable | Not tested |
 | T04 | One XInput pad | One client + Xbox/XInput controller | Buttons and axes work | Not tested |

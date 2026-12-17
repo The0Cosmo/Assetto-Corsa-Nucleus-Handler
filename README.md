@@ -10,6 +10,8 @@ Run up to four independent Assetto Corsa clients through Nucleus Co-op on one Wi
 
 **Important:** Nucleus' player-count fields only describe the handler's layout metadata. They do not add split-screen or multiplayer to Assetto Corsa. Each client must connect to the same LAN/dedicated Assetto Corsa server. The game, Steam, server and input hardware must all allow the intended setup.
 
+**Launch and window handling:** the handler starts **Content Manager** (the path is selected when Nucleus asks for the launcher executable). It does **not** start `acs.exe` directly. `Game.ExecutableName = "acs.exe"` is deliberately retained so Nucleus detects, resizes and positions the actual Assetto Corsa game window—not the Content Manager interface. Content Manager must already point to your Assetto Corsa installation and have CSP/Pure/mods configured. Start the intended drive/session from Content Manager; Nucleus then follows the resulting `acs.exe` window. Multiple independent Content Manager windows and four simultaneous game clients still require a real-PC test.
+
 ## Configure from Nucleus
 
 After importing the handler, open its game options. You can independently select:
@@ -47,15 +49,16 @@ See [docs/DEVICE-CONFIGURATION.md](docs/DEVICE-CONFIGURATION.md).
 ## Install the source handler
 
 1. Close Nucleus Co-op.
-2. Copy `AssettoCorsa4PLAN.js` into `NucleusCoop/handlers/`.
-3. Restart/refresh Nucleus and add the Steam game's `acs.exe` if asked.
-4. Start with one instance, assign one device and check steering/throttle/brake.
-5. Then test two instances with two independent inputs.
-6. Only after two clients pass the same-server test should you attempt four.
+2. Import the `.nc` package, or copy `AssettoCorsa4PLAN.js` into `NucleusCoop/handlers/` and refresh Nucleus.
+3. When Nucleus asks for the game executable, select the Steam installation's `acs.exe` (this is the process Nucleus will arrange on screen).
+4. When Nucleus asks for the launcher executable, select your `Content Manager.exe` (or its renamed portable-mode executable, if applicable).
+5. Before testing, open Content Manager normally once and verify that it points to the correct Assetto Corsa folder and that your CSP/Pure/mods are available.
+6. Start with one player. In Content Manager choose the car/track/session and start it; verify that Nucleus catches the resulting `acs.exe` window and places it in the selected player area.
+7. Then test two players. Confirm that two independent Content Manager launches can start two separate AC clients before attempting four.
 
 ## Four players on two monitors
 
-Nucleus controls the actual window layout. In its player setup, place P1/P2 on monitor 1 and P3/P4 on monitor 2. `MaxPlayersOneMonitor = 2` is only a layout hint; it does not force the layout. Use windowed/borderless mode as required by the Nucleus arrangement.
+Nucleus controls the actual window layout, as with other supported handlers such as Minecraft. In its player setup, assign P1/P2 to monitor 1 and P3/P4 to monitor 2. The windows Nucleus should resize and move are the **Assetto Corsa `acs.exe` windows**, not the Content Manager launcher windows. `MaxPlayersOneMonitor = 2` is only a layout hint; the final assignment is made in Nucleus' player/layout screen. Use windowed/borderless mode as required by the Nucleus arrangement.
 
 ## Separate configuration and shared mod folders
 

@@ -1,56 +1,37 @@
-# Assetto Corsa Nucleus Co-op Handler
+# Assetto Corsa LAN for Nucleus Co-op
 
-Experimental handler project for the Steam edition of Assetto Corsa.
+Experimental handler for the Steam edition of Assetto Corsa (`acs.exe`, app 244210). Targets [Nucleus Co-op v2.4.2](https://github.com/SplitScreen-Me/splitscreenme-nucleus/tree/v2.4.2).
 
-## Current status
+[Download the USB ZIP](packages/AssettoCorsa4P_USB_PACKAGE/AssettoCorsa4P_USB_PACKAGE.zip) · [Guida in italiano](packages/AssettoCorsa4P_USB_PACKAGE/LEGGIMI.txt) · [Test matrix](docs/TEST-MATRIX.md)
 
-**Development scaffold — not yet verified as a working 2-player or 4-player setup.**
+**Start with one player.** The handler configures windows, player profiles and input routing. Multiplayer requires a separate LAN server that accepts each client. Two and four concurrent clients still need testing on Windows.
 
-The handler advertises up to four instances and two players per monitor as Nucleus layout metadata. Nucleus does not create local multiplayer inside Assetto Corsa. Each game instance must connect to the same Assetto Corsa LAN/dedicated server and the server must accept multiple distinct clients from this one PC.
+## Choose one launch method
 
-The critical unknowns are:
-1. Whether the Steam build can launch multiple legitimate clients concurrently.
-2. Whether each client can authenticate/connect to one local server.
-3. Whether controller and keyboard devices are isolated per instance.
-4. Whether CSP/Pure and the user's mod set remain stable with multiple clients.
+| Import this file | Use it when |
+| --- | --- |
+| `AssettoCorsa4PLAN.nc` | You want to choose a session in Content Manager (CM). Start here for initial setup. |
+| `AssettoCorsa4PLAN-Direct.nc` | You already have a valid `cfg\race.ini` in each player's AC profile and want to start `acs.exe` directly. This avoids starting another CM window. |
 
-## Input configuration
+Both variants have the same game name and GUID. **Install only one.** Back up existing handlers and profiles first. Move any manually installed copy of `AssettoCorsa4PLAN.js` out of the Nucleus handlers folder before importing. To switch variants, import the other package and replace the old handler. If an old profile lacks menu options, try a new profile with the same player nicknames.
 
-- **Keyboard/mouse:** one standard keyboard player.
-- **Multiple keyboards/mice:** enabled for Proto Input. Requires physically distinct devices; one keyboard cannot act as four separate keyboards.
-- **XInput:** enabled for Xbox-compatible controllers. This is the preferred controller path.
-- **DirectInput:** visible/enabled for device discovery, including compatible wheels. Per-instance isolation and force feedback are not guaranteed; test each wheel and pedal set separately.
-- **PlayStation controllers:** use an XInput translation layer such as DS4Windows if needed, and avoid double input by hiding the native device when appropriate.
+1. Launch AC normally once, save video and control settings, then close AC and CM. Keep Steam running.
+2. Extract the USB ZIP. Import the chosen `.nc` in Nucleus and add the Steam installation's `acs.exe`.
+3. Give each player a distinct nickname, device and screen area. Start with one player.
+4. For CM, select its installed executable when prompted. Select **Wait for OK** if setup takes time. Press Go/Drive in CM and confirm in Nucleus once the AC window appears. In Manual mode select the new `acs.exe` for that player. The default timed search starts after 30 seconds.
+5. For Direct, check that the player's saved car, track and session are available. If AC exits immediately, check the player's `race.ini` and AC logs. Nucleus logs a missing file as `AC4P: missing race.ini`.
+6. Press **End** (or your configured Nucleus lock key) after layout to lock routed inputs. Press it again to unlock. Test input and shutdown before adding a second player.
 
-The handler uses the documented Proto Input pattern: enable multiple keyboard/mouse selection and explicitly disable deprecated legacy keyboard/mouse hooks. See the Proto Input documentation linked below.
+## Profiles and devices
 
-## Install
+- Nucleus seeds `Documents\Assetto Corsa` for each nickname on first use. With standard Windows paths, look under `%USERPROFILE%\NucleusCoop\<nickname>\Documents\Assetto Corsa`. Redirected Documents can change this location. Changes to the main profile do not refresh existing copies.
+- **Fit game to player area** sets windowed mode and the assigned resolution in each existing Nucleus `cfg\video.ini`. Disable it to keep custom video settings. Game-root mods and content remain shared.
+- CM uses the player's copy of `AppData\Local\AcTools Content Manager`. CM may forward a second launch to the running window. If that happens, stop and prepare each profile individually, check its saved session, then try Direct.
+- Assign one XInput pad per player. Use native DirectInput for a wheel and pedals. Translation is for generic DirectInput pads. Force feedback and device isolation need physical testing.
+- For a standard keyboard, disable **Multiple keyboards and mice**. For several keyboards, assign distinct physical devices. One keyboard cannot be divided among multiple players.
 
-1. Close Nucleus Co-op.
-2. Copy `AssettoCorsa4PLAN.js` into `NucleusCoop/handlers/`.
-3. Start Nucleus and use **Search Game** / refresh.
-4. Add the executable `acs.exe` from the Steam Assetto Corsa folder.
-5. Start with one instance, then two.
-6. Assign separate controllers or physical keyboard/mouse devices to each instance.
-7. For multiple keyboards/mice, wait until windows are arranged and press **End** to lock input if required by the Nucleus setup.
-8. Join the same LAN server manually from each AC client.
+## Multiplayer limits
 
-## Four-player / two-monitor layout
+Join the same LAN server with separate accepted clients. If Steam or the server refuses a second client, stop and record the error. This handler does not emulate Steam, replace Steam DLLs or change authentication. Check two cars and isolated controls before testing four. Use the Nucleus layout UI to put P1/P2 on monitor 1 and P3/P4 on monitor 2.
 
-Nucleus UI controls the actual screen layout. Assign players 1 and 2 to monitor 1 and players 3 and 4 to monitor 2. `MaxPlayersOneMonitor = 2` is descriptive metadata; it does not force the layout.
-
-## Do not bypass Steam protection
-
-This project does not replace Steam API DLLs, remove DRM, or enable Goldberg emulation. If Steam prevents a second legitimate client from launching, stop and record the error. Do not download replacement Steam DLLs or use DRM-removal patches.
-
-## Test order
-
-See [docs/TEST-MATRIX.md](docs/TEST-MATRIX.md). Do not test four clients until the two-client LAN test and input isolation pass.
-
-## References
-
-- [Nucleus handler API](https://www.splitscreen.me/docs/handler-api/)
-- [Nucleus Proto Input guide](https://www.splitscreen.me/docs/proto/)
-- [Nucleus handler development guide](https://www.splitscreen.me/docs/create-handlers/)
-- [Nucleus usage guide](https://www.splitscreen.me/docs/usage/)
-- [Assetto Corsa server setup](https://assettoserver.org/docs/next/intro/)
+See [build instructions](CONTRIBUTING.md) and [implementation notes](docs/PATCH-HARDENING.md) for the automated checks and their limits.

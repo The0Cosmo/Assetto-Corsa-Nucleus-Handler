@@ -1,0 +1,41 @@
+ASSETTO CORSA LAN | Nucleus Co-op v2.4.2 | Guida rapida
+
+Estrai lo ZIP. Fai una copia degli handler e dei profili che usi già.
+Avvia prima Assetto Corsa da Steam, salva le impostazioni video e i comandi,
+poi chiudi il gioco e Content Manager. Lascia Steam aperto.
+
+IMPORTA UN SOLO FILE .nc
+I due file usano lo stesso identificativo e sono alternativi. Sposta fuori
+da handlers eventuali vecchie copie manuali di AssettoCorsa4PLAN.js.
+
+1. AssettoCorsa4PLAN.nc apre Content Manager.
+   Aggiungi acs.exe in Nucleus. Alla richiesta del launcher seleziona il vero
+   eseguibile di Content Manager, anche se ha un nome diverso. Scegli
+   "Wait for OK" per avere tempo di preparare la sessione. Premi Go/Drive
+   in Content Manager e conferma in Nucleus quando compare la finestra di AC.
+   In modalità Manual seleziona il nuovo processo acs.exe di quel giocatore.
+   Se Content Manager riapre la finestra precedente, ferma la prova.
+
+2. AssettoCorsa4PLAN-Direct.nc avvia direttamente acs.exe.
+   Serve una sessione valida già configurata in Assetto Corsa\cfg\race.ini
+   per ciascun giocatore. Prova prima con un solo giocatore. Se il gioco
+   si chiude subito controlla race.ini, la pista e l'auto nel profilo Nucleus.
+   Per preparare i profili puoi avviare un giocatore alla volta con l'altra
+   variante. Verifica che la sessione salvata sia ancora valida dopo l'uscita.
+
+PER ENTRAMBI
+- Usa nickname diversi e assegna a ciascuno un dispositivo e un'area dello
+  schermo. Per la tastiera standard disattiva "Multiple keyboards and mice".
+  Per più tastiere usa dispositivi fisici distinti. Premi Fine (End) quando
+  le finestre sono pronte e di nuovo per sbloccare gli input.
+- I profili sono copie iniziali. Con la cartella Documenti standard, cerca
+  %USERPROFILE%\NucleusCoop\<nickname>\Documents\Assetto Corsa\cfg.
+  "Fit game to player area" aggiorna solo il video.ini del profilo.
+- I tempi sono in secondi. Se Nucleus ignora il ritardo, controlla il
+  ritardo di avvio salvato nel profilo e prova con un profilo nuovo.
+- Per la LAN occorre che ogni client acceda allo stesso server con
+  un'identità ammessa. Nucleus non crea un server. Se Steam o il server
+  rifiutano il secondo client, interrompi la prova e conserva i log.
+- Due e quattro giocatori, i volanti e le mod richiedono prove su Windows.
+  Prova quattro giocatori solo dopo aver verificato due auto nella stessa
+  sessione e comandi indipendenti. La copertina è facoltativa.

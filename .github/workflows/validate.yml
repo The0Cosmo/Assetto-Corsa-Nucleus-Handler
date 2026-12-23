@@ -4,28 +4,44 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  syntax:
+  validate:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate JavaScript syntax
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test both handlers
+        run: node tests/handler-options.test.js
+      - name: Verify the shipped USB archive and both nested Nucleus packages
+        run: python scripts/package.py --check
+      - name: Check ES5 and .NET options with the Nucleus v2.4.2 version of Jint
         shell: pwsh
         run: |
-          $node = Get-Command node -ErrorAction SilentlyContinue
-          if (-not $node) { throw "Node.js is required on the runner." }
-          node --check .\AssettoCorsa4PLAN.js
-      - name: Check required handler settings
-        shell: pwsh
-        run: |
-          $s = Get-Content .\AssettoCorsa4PLAN.js -Raw
-          $required = @(
-            'Game.ExecutableName = "acs.exe";',
-            'Game.MaxPlayers = 4;',
-            'Game.SupportsKeyboard = true;',
-            'Game.SupportsMultipleKeyboardsAndMice = true;',
-            'Game.ProtoInput.XinputHook = true;'
-          )
-          foreach ($item in $required) {
-            if (-not $s.Contains($item)) { throw "Missing required setting: $item" }
+          $zip = Join-Path $env:RUNNER_TEMP 'jint.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'jint'
+          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/jint/2.11.58/jint.2.11.58.nupkg' -OutFile $zip
+          if ((Get-FileHash $zip).Hash -ne 'db72afa0e9db4da65a886f0f7307e22f8f2695b37a19ca274529501df2aa83db') {
+              throw 'Unexpected Jint package hash'
           }
+          Expand-Archive $zip $dir
+          ./tests/handler-jint.ps1 -JintAssembly "$dir/lib/netstandard2.0/Jint.dll"
+      - name: Check cover installation in a temporary folder
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'Test Nucleus'
+          New-Item -ItemType Directory -Path "$dir/gui" -Force | Out-Null
+          $package = 'packages/AssettoCorsa4P_USB_PACKAGE'
+          & "./$package/Install-Cover.ps1" -NucleusRoot $dir
+          $source = Get-FileHash "$package/AssettoCorsa4PLAN.jpeg"
+          $copy = Get-FileHash "$dir/gui/covers/AssettoCorsa4PLAN.jpeg"
+          if ($source.Hash -ne $copy.Hash) { throw 'Installed cover differs from the original' }
